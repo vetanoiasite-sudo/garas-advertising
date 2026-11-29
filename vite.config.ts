@@ -9,6 +9,9 @@ const api = { target: process.env.API_PROXY_TARGET || "https://clinics.garassolu
 
 // Port 3002 so it runs alongside the clinic app (3001).
 export default defineConfig({
+  // "/" for local dev and the main server; the GitHub Pages workflow builds with
+  // BASE_PATH=/garas-advertising/ because Pages serves the site from that sub-path.
+  base: process.env.BASE_PATH || "/",
   plugins: [react()],
   server: { port: Number(process.env.PORT) || 3002, host: true, proxy: { "/api": api } },
   // Two HTML entries: / and /contact/ (dist/contact/index.html), so the contact page
