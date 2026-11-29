@@ -54,7 +54,7 @@ export default function Footer({ c, home, contactPath }: { c: Copy; home: string
           <div className="footer-col">
             <h4>{f.company}</h4>
             <div className="footer-vetanoia">
-              <img src="/assets/vetanoia-white.png" alt="VETANOIA Solutions" />
+              <img src={`${import.meta.env.BASE_URL}assets/vetanoia-white.png`} alt="VETANOIA Solutions" />
               <span>{f.madeBy}<br />VETANOIA Solutions</span>
             </div>
             <ul>

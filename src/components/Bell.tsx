@@ -14,5 +14,5 @@ export function BellGlyph({ size = 22, color = "currentColor", className }: { si
 
 /** The GARAS mark (same file as garas-schools). `size` is its height; it is taller than wide. */
 export function LogoTile({ size = 38 }: { size?: number }) {
-  return <img className="logo-mark" src="/assets/garas-mark.png" alt="" aria-hidden="true" style={{ height: size, width: "auto" }} />;
+  return <img className="logo-mark" src={`${import.meta.env.BASE_URL}assets/garas-mark.png`} alt="" aria-hidden="true" style={{ height: size, width: "auto" }} />;
 }
