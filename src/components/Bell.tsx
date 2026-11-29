@@ -12,10 +12,7 @@ export function BellGlyph({ size = 22, color = "currentColor", className }: { si
   );
 }
 
+/** The GARAS mark (same file as garas-schools). `size` is its height; it is taller than wide. */
 export function LogoTile({ size = 38 }: { size?: number }) {
-  return (
-    <span className="logo-tile" style={{ width: size, height: size }} aria-hidden="true">
-      <BellGlyph size={Math.round(size * 0.62)} color="var(--ink)" />
-    </span>
-  );
+  return <img className="logo-mark" src="/assets/garas-mark.png" alt="" aria-hidden="true" style={{ height: size, width: "auto" }} />;
 }

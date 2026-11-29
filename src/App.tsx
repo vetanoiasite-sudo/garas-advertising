@@ -3,7 +3,13 @@ import { copy, type Lang } from "./i18n";
 import { CONTACT } from "./config";
 import { BellGlyph, LogoTile } from "./components/Bell";
 import TicketBoard from "./components/TicketBoard";
-import TrialForm from "./components/TrialForm";
+import Contact from "./pages/Contact";
+import Footer from "./components/Footer";
+
+/* Two pages, no router: /contact/ is its own HTML entry (contact/index.html), so any
+ * static host — IIS included — serves it without rewrite rules. */
+const CONTACT_PATH = "/contact/";
+const isContactPage = /^\/contact(\/(index\.html)?)?$/.test(window.location.pathname);
 
 const LANG_KEY = "garas-landing-lang";
 
@@ -53,43 +59,48 @@ export default function App() {
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = ar ? "rtl" : "ltr";
-    document.title = ar ? "جرس — نظام إدارة العيادات والحجوزات" : "Garas — clinic & booking management";
+    const base = ar ? "VETANOIA Solutions — نظام إدارة العيادات والحجوزات" : "VETANOIA Solutions — clinic & booking management";
+    document.title = isContactPage ? `${c.nav.contact} | ${base}` : base;
     try { localStorage.setItem(LANG_KEY, lang); } catch { /* private mode: ignore */ }
-  }, [lang, ar]);
+  }, [lang, ar, c]);
 
   const contactLinks = [
-    CONTACT.whatsapp && { href: `https://wa.me/${CONTACT.whatsapp}`, label: c.contact.whatsapp, primary: true },
-    CONTACT.phone && { href: `tel:${CONTACT.phone.replace(/\s/g, "")}`, label: `${c.contact.phone} · ${CONTACT.phone}` },
-    CONTACT.email && { href: `mailto:${CONTACT.email}`, label: `${c.contact.email} · ${CONTACT.email}` },
-  ].filter(Boolean) as { href: string; label: string; primary?: boolean }[];
+    CONTACT.whatsapp && { href: `https://wa.me/${CONTACT.whatsapp}`, label: c.contact.whatsapp },
+    CONTACT.phone && { href: `tel:${CONTACT.phone.replace(/\s/g, "")}`, label: c.contact.phone, value: CONTACT.phone },
+    CONTACT.email && { href: `mailto:${CONTACT.email}`, label: c.contact.email, value: CONTACT.email },
+  ].filter(Boolean) as { href: string; label: string; value?: string }[];
 
   const t = c.treasury;
   const fees = t.rows.reduce((s, r) => s + Number(r[1]), 0);
   const opening = 500;
   const total = opening + fees;
+  // Section links point back to the home page when we are on /contact/.
+  const home = isContactPage ? "/" : "";
   const num = (n: number) => (ar ? n.toLocaleString("ar-EG") : n.toLocaleString("en-US"));
 
   return (
     <>
       <header className="nav">
         <div className="wrap nav-inner">
-          <a href="#top" className="brand" aria-label={c.brand}>
-            <LogoTile size={36} />
-            <span className="brand-name">{c.brand}<i>.</i></span>
+          <a href={isContactPage ? "/" : "#top"} className="brand" aria-label={c.brand}>
+            <LogoTile size={42} />
+            <span className="brand-name">{c.brand}</span>
           </a>
           <nav className="nav-links" aria-label="primary">
-            <a href="#features">{c.nav.features}</a>
-            <a href="#treasury">{c.nav.treasury}</a>
-            <a href="#patients">{c.nav.patients}</a>
-            <a href="#how">{c.nav.how}</a>
+            <a href={`${home}#features`}>{c.nav.features}</a>
+            <a href={`${home}#treasury`}>{c.nav.treasury}</a>
+            <a href={`${home}#patients`}>{c.nav.patients}</a>
+            <a href={`${home}#how`}>{c.nav.how}</a>
+            <a href={CONTACT_PATH} aria-current={isContactPage ? "page" : undefined}>{c.nav.contact}</a>
           </nav>
           <div className="nav-actions">
             <button className="lang" onClick={() => setLang(ar ? "en" : "ar")}>{c.langToggle}</button>
-            <a className="btn btn-gold btn-sm" href="#contact">{c.cta}</a>
+            <a className="btn btn-primary btn-sm" href={CONTACT_PATH}>{c.cta}</a>
           </div>
         </div>
       </header>
 
+      {isContactPage ? <main id="top"><Contact c={c} /></main> : (
       <main id="top">
         {/* HERO */}
         <section className="hero">
@@ -104,7 +115,7 @@ export default function App() {
               </h1>
               <p className="lead rise" style={{ animationDelay: "440ms" }}>{c.hero.lead}</p>
               <div className="hero-ctas rise" style={{ animationDelay: "540ms" }}>
-                <a className="btn btn-gold" href="#contact">{c.cta}</a>
+                <a className="btn btn-primary" href={CONTACT_PATH}>{c.cta}</a>
                 {CONTACT.appUrl
                   ? <a className="btn btn-ghost" href={CONTACT.appUrl}>{c.ctaApp}</a>
                   : <a className="btn btn-ghost" href="#features">{c.nav.features}</a>}
@@ -117,14 +128,6 @@ export default function App() {
           </div>
         </section>
 
-        {/* STRIP */}
-        <div className="strip" aria-hidden="true">
-          <div className="strip-track">
-            {[...c.strip, ...c.strip, ...c.strip].map((s, i) => (
-              <span key={i}>{s}<BellGlyph size={12} /></span>
-            ))}
-          </div>
-        </div>
 
         {/* FEATURES */}
         <section id="features" className="section">
@@ -237,26 +240,22 @@ export default function App() {
             <Reveal delay={180}><p className="lead light">{c.contact.lead}</p></Reveal>
             <Reveal delay={240}>
               <div className="cta-links">
-                {contactLinks.length > 0
-                  ? contactLinks.map((l) => (
-                    <a key={l.href} className={`btn ${l.primary ? "btn-gold" : "btn-ghost"}`} href={l.href} target={l.href.startsWith("http") ? "_blank" : undefined} rel="noreferrer">{l.label}</a>
-                  ))
-                  : <span className="cta-empty">{c.contact.empty}</span>}
+                <a className="btn btn-primary" href={CONTACT_PATH}>{c.contactPage.formLink}</a>
+                {contactLinks.map((l) => (
+                  <a key={l.href} className="btn btn-ghost" href={l.href} target={l.href.startsWith("http") ? "_blank" : undefined} rel="noreferrer">
+                    {l.label}
+                    {/* Isolated LTR: inside Arabic text "+20 122 199 2000" would otherwise reorder to "2000 199 122 20+". */}
+                    {l.value && <> · <bdi dir="ltr">{l.value}</bdi></>}
+                  </a>
+                ))}
               </div>
-            </Reveal>
-            <Reveal delay={300} className="trial-wrap">
-              <TrialForm c={c} />
             </Reveal>
           </div>
         </section>
       </main>
+      )}
 
-      <footer className="footer">
-        <div className="wrap footer-inner">
-          <span className="brand small"><LogoTile size={26} /><span>{c.footer}</span></span>
-          <span dir="ltr">© {new Date().getFullYear()}</span>
-        </div>
-      </footer>
+      <Footer c={c} home={home} contactPath={CONTACT_PATH} />
     </>
   );
 }
