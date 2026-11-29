@@ -8,8 +8,11 @@ import Footer from "./components/Footer";
 
 /* Two pages, no router: /contact/ is its own HTML entry (contact/index.html), so any
  * static host — IIS included — serves it without rewrite rules. */
-const CONTACT_PATH = "/contact/";
-const isContactPage = /^\/contact(\/(index\.html)?)?$/.test(window.location.pathname);
+// BASE is "/" normally and "/garas-advertising/" on GitHub Pages (set at build
+// time, see vite.config.ts), so every link and image works under either.
+const BASE = import.meta.env.BASE_URL;
+const CONTACT_PATH = `${BASE}contact/`;
+const isContactPage = /^contact(\/(index\.html)?)?$/.test(window.location.pathname.slice(BASE.length));
 
 const LANG_KEY = "garas-landing-lang";
 
@@ -57,7 +60,7 @@ const featureIcon: Record<string, ReactNode> = {
  * always shown COMPLETE — never cropped or zoomed. A feature with two screens lays
  * them out as a "pair" (side by side: two dialogs) or a "stack" (one above the
  * other: two wide screens). The enlarge view shows the same images, bigger. */
-const SHOT = "/assets/features/";
+const SHOT = `${BASE}assets/features/`;
 type Shot = { images: string[]; layout?: "pair" | "stack" | "lead-pair"; portrait?: boolean };
 /* Screens that also exist as a 1200px-wide copy (name-1200.webp): the timeline
  * loads that one, and the browser only fetches the full 2000px original on
@@ -166,14 +169,14 @@ export default function App() {
   const opening = 500;
   const total = opening + fees;
   // Section links point back to the home page when we are on /contact/.
-  const home = isContactPage ? "/" : "";
+  const home = isContactPage ? BASE : "";
   const num = (n: number) => (ar ? n.toLocaleString("ar-EG") : n.toLocaleString("en-US"));
 
   return (
     <>
       <header className="nav">
         <div className="wrap nav-inner">
-          <a href={isContactPage ? "/" : "#top"} className="brand" aria-label={c.brand}>
+          <a href={isContactPage ? BASE : "#top"} className="brand" aria-label={c.brand}>
             <LogoTile size={42} />
             <span className="brand-name">{c.brand}</span>
           </a>
