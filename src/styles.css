@@ -298,8 +298,11 @@ section[id] { scroll-margin-top: 70px; }
 /* two dialogs side by side (the app is RTL, so the first sits on the right) */
 .shot.pair .shot-imgs { flex-direction: row; align-items: center; }
 .shot.pair .shot-imgs img { flex: 1 1 0; min-width: 0; }
+/* a wide screen on top, then two dialogs side by side under it */
+.shot.lead-pair .shot-imgs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: center; }
+.shot.lead-pair .shot-imgs img:first-child { grid-column: 1 / -1; }
 /* a tall screen: keep it whole but not taller than the text beside it */
-.shot.portrait .shot-imgs img { width: auto; max-width: 100%; max-height: 480px; margin: 0 auto; }
+.shot.portrait .shot-imgs img { width: auto; max-width: 100%; max-height: 600px; margin: 0 auto; }
 
 /* full-size screenshot viewer */
 .lightbox {

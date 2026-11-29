@@ -58,9 +58,20 @@ const featureIcon: Record<string, ReactNode> = {
  * them out as a "pair" (side by side: two dialogs) or a "stack" (one above the
  * other: two wide screens). The enlarge view shows the same images, bigger. */
 const SHOT = "/assets/features/";
-type Shot = { images: string[]; layout?: "pair" | "stack"; portrait?: boolean };
+type Shot = { images: string[]; layout?: "pair" | "stack" | "lead-pair"; portrait?: boolean };
+/* Screens that also exist as a 1200px-wide copy (name-1200.webp): the timeline
+ * loads that one, and the browser only fetches the full 2000px original on
+ * high-density screens or in the enlarge view. */
+const HAS_1200 = new Set(["weekly-schedule", "patient-history", "treasury", "doctor-earnings", "doctors-dashboard",
+  "booking-reports", "clinic-booking", "doctor-schedule"]);
+function shotSrc(name: string) {
+  const base = name.replace(/\.webp$/, "");
+  return HAS_1200.has(base)
+    ? { src: `${SHOT}${base}-1200.webp`, srcSet: `${SHOT}${base}-1200.webp 1200w, ${SHOT}${base}.webp 2000w` }
+    : { src: SHOT + name };
+}
 const featureShot: Record<string, Shot> = {
-  booking: { images: ["booking-number.webp", "booking-form.webp"], layout: "pair" },
+  booking: { images: ["clinic-booking.webp", "booking-number.webp", "booking-form.webp"], layout: "lead-pair" },
   schedule: { images: ["doctor-schedule.webp"] },
   weekly: { images: ["weekly-schedule.webp"] },
   patients: { images: ["patient-history.webp"] },
@@ -235,7 +246,7 @@ export default function App() {
                         <span className="shot-bar" aria-hidden="true"><i /><i /><i /></span>
                         <span className="shot-imgs">
                           {shot.images.map((src, j) => (
-                            <img key={src} src={SHOT + src} alt={j === 0 ? f.alt : ""} loading="lazy" decoding="async" />
+                            <img key={src} {...shotSrc(src)} sizes="(max-width: 860px) 92vw, 560px" alt={j === 0 ? f.alt : ""} loading="lazy" decoding="async" />
                           ))}
                         </span>
                       </button>

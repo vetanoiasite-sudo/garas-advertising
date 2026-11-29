@@ -28,14 +28,14 @@ export const copy = {
       kicker: "كل اللي العيادة محتاجاه",
       title: "من الاستقبال للخزينة، بنفس الشاشة.",
       items: [
-        { k: "booking", t: "حجز بالأرقام", d: "اختار رقم الحجز من شبكة واضحة: الأرقام المحجوزة عليها اسم المريض، والأرقام المحجوزة للطوارئ متعلّمة. وبعدها المريض ونوعه، كشف أو استشارة، والدفع كاش.", alt: "شاشة اختيار رقم الحجز ونموذج الحجز الجديد" },
+        { k: "booking", t: "حجز بالأرقام", d: "اختار رقم الحجز من شبكة واضحة: الأرقام المحجوزة عليها اسم المريض، والأرقام المحجوزة للطوارئ متعلّمة. وبعدها المريض ونوعه، كشف أو استشارة، والدفع كاش.", alt: "شاشة حجز العيادة، واختيار رقم الحجز ونموذج الحجز الجديد" },
         { k: "schedule", t: "جداول الأطباء والغرف", d: "كل غرفة ودكتورها ومواعيده على خط زمني واحد لليوم، مع فلتر بالتخصص. انقل حجوزات يوم كامل لدكتور أو ميعاد تاني في خطوة واحدة.", alt: "جدول الأطباء حسب الغرفة لليوم" },
         { k: "weekly", t: "جدول الأسبوع للأطباء", d: "توفّر كل دكتور طول الأسبوع في جدول واحد، بالتخصص أو باسم الطبيب — عشان تردّ على أي مريض بيسأل بالتليفون في ثانية.", alt: "جدول توفّر الأطباء الأسبوعي" },
         { k: "patients", t: "سجل المريض", d: "كل زيارة بتاريخها ودكتورها وتخصصها ونوعها ورسومها، والحجوزات الجاية — عشان المتابعة تبقى سهلة وأي دكتور يعرف المريض كشف إمتى وعند مين.", alt: "سجل زيارات مريض" },
         { k: "treasury", t: "الخزينة اليومية", d: "افتح الخزينة الصبح برصيد افتتاحي، وكل كشف بيندفع بيدخلها لوحده. اقفلها آخر اليوم وشوف الفرق على طول، وسجل كل الأيام اللي فاتت.", alt: "شاشة الخزينة اليومية" },
         { k: "reports", t: "تقارير الحجوزات", d: "كل تذاكر الحجز لأي فترة بحالتها ومبلغها، تنزل Excel أو تطبعها PDF بالعربي.", alt: "تقارير حجوزات العيادة" },
         { k: "doctors", t: "إيرادات وأداء الأطباء", d: "إيراد وعدد تذاكر كل دكتور بالشهر والسنة، ولوحة بأعلى الأطباء وتوزيع الحجوزات على التخصصات.", alt: "إيرادات الأطباء ولوحة تقارير الأطباء" },
-        { k: "settings", t: "إعدادات وصلاحيات", d: "مواعيد العمل لكل يوم، والأقسام المفعّلة في عيادتك. وكل موظف بحسابه وصلاحياته — المدير يشوف كل حاجة، والاستقبال اللي يخصه بس.", alt: "إعدادات مواعيد العمل والميزات المفعّلة" },
+        { k: "settings", t: "إعدادات وصلاحيات", d: "مواعيد العمل لكل يوم، والأقسام المفعّلة في عيادتك. وكل موظف بحسابه وصلاحياته — المدير يشوف كل حاجة، والاستقبال اللي يخصه بس.", alt: "إعدادات ساعات العمل والميزات المفعّلة" },
       ],
     },
     treasury: {
@@ -148,7 +148,7 @@ export const copy = {
       kicker: "Everything the clinic needs",
       title: "From reception to the cash drawer, on one screen.",
       items: [
-        { k: "booking", t: "Numbered booking", d: "Pick a booking number from a clear grid: taken numbers show the patient's name, numbers held for walk-ins are marked. Then the patient, visit type — examination or consultation — and cash payment.", alt: "Booking number picker and the new booking form" },
+        { k: "booking", t: "Numbered booking", d: "Pick a booking number from a clear grid: taken numbers show the patient's name, numbers held for walk-ins are marked. Then the patient, visit type — examination or consultation — and cash payment.", alt: "The clinic booking screen, the booking number picker and the new booking form" },
         { k: "schedule", t: "Doctor & room schedules", d: "Every room, its doctor and hours on one timeline for the day, filtered by specialty. Move a whole day's bookings to another doctor or slot in one step.", alt: "Doctor schedule by room for the day" },
         { k: "weekly", t: "Weekly doctor timetable", d: "Every doctor's availability across the week in one table, by specialty or name — answer any phone enquiry in seconds.", alt: "Weekly doctor availability table" },
         { k: "patients", t: "Patient record", d: "Every visit with its date, doctor, specialty, type and fee, plus upcoming bookings — so follow-ups are easy and any doctor sees who examined the patient and when.", alt: "A patient's visit history" },
