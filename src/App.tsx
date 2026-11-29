@@ -67,11 +67,20 @@ type Shot = { images: string[]; layout?: "pair" | "stack" | "lead-pair"; portrai
  * high-density screens or in the enlarge view. */
 const HAS_1200 = new Set(["weekly-schedule", "patient-history", "treasury", "doctor-earnings", "doctors-dashboard",
   "booking-reports", "clinic-booking", "doctor-schedule"]);
+/* Each screenshot's real pixel size, so the browser reserves its space before
+ * the file arrives (no jumping, and a placeholder shows while it loads). */
+const DIMS: Record<string, [number, number]> = {
+  "clinic-booking": [2000, 890], "booking-number": [912, 629], "booking-form": [912, 1035],
+  "doctor-schedule": [2000, 1146], "weekly-schedule": [2000, 1146], "patient-history": [1696, 831],
+  "treasury": [2000, 1146], "booking-reports": [2000, 1146], "doctor-earnings": [2000, 1146],
+  "doctors-dashboard": [2000, 585], "settings": [1085, 1787],
+};
 function shotSrc(name: string) {
   const base = name.replace(/\.webp$/, "");
+  const [width, height] = DIMS[base] ?? [];
   return HAS_1200.has(base)
-    ? { src: `${SHOT}${base}-1200.webp`, srcSet: `${SHOT}${base}-1200.webp 1200w, ${SHOT}${base}.webp 2000w` }
-    : { src: SHOT + name };
+    ? { src: `${SHOT}${base}-1200.webp`, srcSet: `${SHOT}${base}-1200.webp 1200w, ${SHOT}${base}.webp 2000w`, width, height }
+    : { src: SHOT + name, width, height };
 }
 const featureShot: Record<string, Shot> = {
   booking: { images: ["clinic-booking.webp", "booking-number.webp", "booking-form.webp"], layout: "lead-pair" },
@@ -249,7 +258,7 @@ export default function App() {
                         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM20 20l-4.8-4.8M10.5 7.8v5.4M7.8 10.5h5.4" /></svg>
                       </button>
                     </Reveal>
-                    <Reveal delay={120} className="tl-media">
+                    <div className="tl-media">
                       <button
                         type="button" className={`shot${shot.layout ? ` ${shot.layout}` : ""}${shot.portrait ? " portrait" : ""}`}
                         aria-label={`${ar ? "تكبير الصورة" : "Enlarge"}: ${f.alt}`}
@@ -261,7 +270,7 @@ export default function App() {
                           ))}
                         </span>
                       </button>
-                    </Reveal>
+                    </div>
                   </li>
                 );
               })}
