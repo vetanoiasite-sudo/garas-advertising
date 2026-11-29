@@ -10,10 +10,10 @@ export const copy = {
     ctaApp: "ادخل على السيستم",
     hero: {
       kicker: "سيستم حجوزات وإدارة للعيادات",
-      title1: "رنّة واحدة…",
-      title2: "والعيادة كلها",
-      title3: "في إيدك.",
-      lead: "VETANOIA Solutions بتنظّملك يوم العيادة من أول ما المريض يحجز رقمه، لحد ما الخزنة تتقفل آخر اليوم. الدكاترة والأوض والحجوزات والكاش والتقارير — كله في مكان واحد، وبالعربي.",
+      title1: "عيادتك كلها…",
+      title2: "في شاشة واحدة،",
+      title3: "وبالعربي.",
+      lead: "VETANOIA Solutions بتنظّملك يوم العيادة من أول ما المريض يحجز رقمه، لحد ما الخزنة تتقفل آخر اليوم. الدكاترة والأوض والحجوزات والكاش والتقارير — كله في مكان واحد.",
       note: "مش محتاج تسطّب حاجة — بيشتغل من المتصفح",
     },
     board: {
@@ -130,10 +130,10 @@ export const copy = {
     ctaApp: "Open the app",
     hero: {
       kicker: "Clinic booking & management system",
-      title1: "One ring…",
-      title2: "and the whole clinic",
-      title3: "is in your hands.",
-      lead: "VETANOIA Solutions runs the clinic day from the moment a patient books a number until the cash drawer closes at night. Doctors, rooms, bookings, cash and reports — in one place, in Arabic and English.",
+      title1: "Your whole clinic…",
+      title2: "on one screen,",
+      title3: "in Arabic.",
+      lead: "VETANOIA Solutions runs the clinic day from the moment a patient books a number until the cash drawer closes at night. Doctors, rooms, bookings, cash and reports — all in one place, with an English version too.",
       note: "Nothing to install — runs in the browser",
     },
     board: {

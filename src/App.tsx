@@ -84,7 +84,7 @@ const featureShot: Record<string, Shot> = {
 const TONES = ["var(--blue)", "var(--orange)", "var(--teal)", "var(--coral)", "var(--cyan)", "var(--amber)", "var(--green)", "var(--navy)"];
 
 /** Full-size view of a feature's screenshot(s); Esc or a click outside closes it. */
-function Lightbox({ images, alt, closeLabel, onClose }: { images: string[]; alt: string; closeLabel: string; onClose: () => void }) {
+function Lightbox({ images, alt, closeLabel, zoomInLabel, zoomOutLabel, onClose }: { images: string[]; alt: string; closeLabel: string; zoomInLabel: string; zoomOutLabel: string; onClose: () => void }) {
   const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
@@ -94,12 +94,21 @@ function Lightbox({ images, alt, closeLabel, onClose }: { images: string[]; alt:
     closeRef.current?.focus();
     return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = prev; };
   }, [onClose]);
+  // Two views: "fit" shows the whole screen; "full" shows it at its real
+  // pixel size (2000px) so the app's text is readable — scroll/pan to move
+  // around. Pinch-zoom on phones works in either view.
+  const [full, setFull] = useState(false);
   return (
-    <div className="lightbox" role="dialog" aria-modal="true" aria-label={alt} onClick={onClose}>
+    <div className={`lightbox${full ? " full" : ""}`} role="dialog" aria-modal="true" aria-label={alt} onClick={onClose}>
       <button ref={closeRef} className="lightbox-close" aria-label={closeLabel} onClick={onClose}>×</button>
       <div className="lightbox-imgs" onClick={(e) => e.stopPropagation()}>
-        {images.map((src) => <img key={src} src={SHOT + src} alt={alt} />)}
+        {images.map((src) => (
+          <img key={src} src={SHOT + src} alt={alt} onClick={() => setFull((v) => !v)} title={full ? zoomOutLabel : zoomInLabel} />
+        ))}
       </div>
+      <button type="button" className="lightbox-zoom" onClick={(e) => { e.stopPropagation(); setFull((v) => !v); }}>
+        {full ? zoomOutLabel : zoomInLabel}
+      </button>
     </div>
   );
 }
@@ -243,10 +252,9 @@ export default function App() {
                         aria-label={`${ar ? "تكبير الصورة" : "Enlarge"}: ${f.alt}`}
                         onClick={() => setZoom(f.k)}
                       >
-                        <span className="shot-bar" aria-hidden="true"><i /><i /><i /></span>
                         <span className="shot-imgs">
                           {shot.images.map((src, j) => (
-                            <img key={src} {...shotSrc(src)} sizes="(max-width: 860px) 92vw, 560px" alt={j === 0 ? f.alt : ""} loading="lazy" decoding="async" />
+                            <img key={src} {...shotSrc(src)} sizes="(max-width: 860px) 100vw, 780px" alt={j === 0 ? f.alt : ""} loading="lazy" decoding="async" />
                           ))}
                         </span>
                       </button>
@@ -259,6 +267,7 @@ export default function App() {
               <Lightbox
                 images={featureShot[zoomed.k].images}
                 alt={zoomed.alt} closeLabel={ar ? "إغلاق" : "Close"} onClose={closeZoom}
+                zoomInLabel={ar ? "كبّر للحجم الحقيقي" : "View at full size"} zoomOutLabel={ar ? "اعرض الشاشة كلها" : "Fit to screen"}
               />
             )}
           </div>
