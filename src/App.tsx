@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { copy, type Lang } from "./i18n";
 import { CONTACT } from "./config";
 import { BellGlyph, LogoTile } from "./components/Bell";
@@ -48,13 +48,84 @@ const featureIcon: Record<string, ReactNode> = {
   treasury: <path d="M3 8h18v11H3zM3 8l2-4h14l2 4M12 11.5v4M10 13.5h4" />,
   patients: <path d="M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5 20c0-3.6 3.1-6 7-6s7 2.4 7 6" />,
   reports: <path d="M6 3h9l4 4v14H6zM15 3v4h4M9 17v-3M12 17v-6M15 17v-4" />,
-  roles: <path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6zM9 12l2 2 4-4" />,
+  weekly: <path d="M4 5h16v15H4zM4 10h16M8 3v4M16 3v4M7 14h3M11 14h3M15 14h2M7 17h3" />,
+  doctors: <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />,
+  settings: <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z" />,
 };
+
+/* Real screenshots of the clinic app for each feature (public/assets/features),
+ * always shown COMPLETE — never cropped or zoomed. A feature with two screens lays
+ * them out as a "pair" (side by side: two dialogs) or a "stack" (one above the
+ * other: two wide screens). The enlarge view shows the same images, bigger. */
+const SHOT = "/assets/features/";
+type Shot = { images: string[]; layout?: "pair" | "stack"; portrait?: boolean };
+const featureShot: Record<string, Shot> = {
+  booking: { images: ["booking-number.webp", "booking-form.webp"], layout: "pair" },
+  schedule: { images: ["doctor-schedule.webp"] },
+  weekly: { images: ["weekly-schedule.webp"] },
+  patients: { images: ["patient-history.webp"] },
+  treasury: { images: ["treasury.webp"] },
+  reports: { images: ["booking-reports.webp"] },
+  doctors: { images: ["doctor-earnings.webp", "doctors-dashboard.webp"], layout: "stack" },
+  settings: { images: ["settings.webp"], portrait: true },
+};
+/* One accent per timeline step, taken from the VETANOIA "g" mark's colours. */
+const TONES = ["var(--blue)", "var(--orange)", "var(--teal)", "var(--coral)", "var(--cyan)", "var(--amber)", "var(--green)", "var(--navy)"];
+
+/** Full-size view of a feature's screenshot(s); Esc or a click outside closes it. */
+function Lightbox({ images, alt, closeLabel, onClose }: { images: string[]; alt: string; closeLabel: string; onClose: () => void }) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    document.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeRef.current?.focus();
+    return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = prev; };
+  }, [onClose]);
+  return (
+    <div className="lightbox" role="dialog" aria-modal="true" aria-label={alt} onClick={onClose}>
+      <button ref={closeRef} className="lightbox-close" aria-label={closeLabel} onClick={onClose}>×</button>
+      <div className="lightbox-imgs" onClick={(e) => e.stopPropagation()}>
+        {images.map((src) => <img key={src} src={SHOT + src} alt={alt} />)}
+      </div>
+    </div>
+  );
+}
 
 export default function App() {
   const [lang, setLang] = useState<Lang>(readLang);
   const c = copy[lang];
   const ar = lang === "ar";
+  const [zoom, setZoom] = useState<string | null>(null);
+  const closeZoom = useCallback(() => setZoom(null), []);
+
+  // Timeline progress: fill the centre line down to ~60% of the viewport and
+  // light up each dot the line has reached. Written straight to the DOM (a CSS
+  // variable + data attribute) so scrolling never re-renders React.
+  const timelineRef = useRef<HTMLOListElement>(null);
+  useEffect(() => {
+    const el = timelineRef.current;
+    if (!el) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const mark = window.innerHeight * 0.6;
+      const r = el.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, (mark - r.top) / r.height));
+      el.style.setProperty("--progress", p.toFixed(4));
+      el.querySelectorAll<HTMLElement>(".tl-dot").forEach((d) => {
+        const b = d.getBoundingClientRect();
+        d.dataset.on = String(b.top + b.height / 2 <= mark);
+      });
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); cancelAnimationFrame(raf); };
+  }, [isContactPage]);
+  const zoomed = zoom ? c.features.items.find((f) => f.k === zoom) : undefined;
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -134,18 +205,51 @@ export default function App() {
           <div className="wrap">
             <Reveal><div className="kicker dark">{c.features.kicker}</div></Reveal>
             <Reveal delay={80}><h2 className="h2">{c.features.title}</h2></Reveal>
-            <div className="feature-grid">
-              {c.features.items.map((f, i) => (
-                <Reveal key={f.k} delay={i * 70} className={`feature f-${f.k}`}>
-                  <div className="feature-no">{num(i + 1).padStart(2, ar ? "٠" : "0")}</div>
-                  <svg className="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    {featureIcon[f.k]}
-                  </svg>
-                  <h3>{f.t}</h3>
-                  <p>{f.d}</p>
-                </Reveal>
-              ))}
-            </div>
+            {/* Timeline: a line down the middle, one dot per feature, text and
+                screenshot alternating sides. The line fills in as you scroll. */}
+            <ol className="timeline" ref={timelineRef}>
+              {c.features.items.map((f, i) => {
+                const shot = featureShot[f.k];
+                return (
+                  <li key={f.k} className={`tl-item${i % 2 ? " flip" : ""}`} style={{ "--tone": TONES[i % TONES.length] } as CSSProperties}>
+                    <span className="tl-dot" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                        {featureIcon[f.k]}
+                      </svg>
+                    </span>
+                    <Reveal className="tl-text">
+                      <span className="tl-no">{ar ? num(i + 1) : String(i + 1).padStart(2, "0")}</span>
+                      <h3>{f.t}</h3>
+                      <p>{f.d}</p>
+                      <button type="button" className="tl-more" onClick={() => setZoom(f.k)}>
+                        {ar ? "شوف الشاشة" : "See the screen"}
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM20 20l-4.8-4.8M10.5 7.8v5.4M7.8 10.5h5.4" /></svg>
+                      </button>
+                    </Reveal>
+                    <Reveal delay={120} className="tl-media">
+                      <button
+                        type="button" className={`shot${shot.layout ? ` ${shot.layout}` : ""}${shot.portrait ? " portrait" : ""}`}
+                        aria-label={`${ar ? "تكبير الصورة" : "Enlarge"}: ${f.alt}`}
+                        onClick={() => setZoom(f.k)}
+                      >
+                        <span className="shot-bar" aria-hidden="true"><i /><i /><i /></span>
+                        <span className="shot-imgs">
+                          {shot.images.map((src, j) => (
+                            <img key={src} src={SHOT + src} alt={j === 0 ? f.alt : ""} loading="lazy" decoding="async" />
+                          ))}
+                        </span>
+                      </button>
+                    </Reveal>
+                  </li>
+                );
+              })}
+            </ol>
+            {zoomed && (
+              <Lightbox
+                images={featureShot[zoomed.k].images}
+                alt={zoomed.alt} closeLabel={ar ? "إغلاق" : "Close"} onClose={closeZoom}
+              />
+            )}
           </div>
         </section>
 
