@@ -58,7 +58,7 @@ export default function Contact({ c }: { c: Copy }) {
             <div className="card navy">
               <h3>{p.vetanoiaTitle}</h3>
               <p>{p.vetanoiaText}</p>
-              <img src="/assets/vetanoia-white.png" alt="VETANOIA Solutions" />
+              <img src={`${import.meta.env.BASE_URL}assets/vetanoia-white.png`} alt="VETANOIA Solutions" />
             </div>
           </aside>
         </div>
